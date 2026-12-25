@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-night text-slate-100 font-sans antialiased;
+  background-image: radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.16), transparent 40%),
+    radial-gradient(circle at 85% 0%, rgba(59, 130, 246, 0.14), transparent 45%);
+  min-height: 100vh;
+}
+
+@layer components {
+  .cc-card {
+    @apply bg-panel/80 border border-white/10 rounded-2xl shadow-lg shadow-black/30 backdrop-blur;
+  }
+  .cc-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .cc-btn-primary {
+    @apply cc-btn bg-gradient-to-r from-violet-600 to-blue-600 text-white hover:from-violet-500 hover:to-blue-500 shadow-lg shadow-violet-900/40;
+  }
+  .cc-btn-ghost {
+    @apply cc-btn border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10;
+  }
+  .cc-btn-danger {
+    @apply cc-btn bg-rose-600/90 text-white hover:bg-rose-500;
+  }
+  .cc-input {
+    @apply w-full rounded-xl border border-white/15 bg-night/60 px-4 py-2.5 text-slate-100 placeholder-slate-500 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30 transition;
+  }
+  .cc-label {
+    @apply block text-sm font-medium text-slate-300 mb-1.5;
+  }
+  .cc-badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide;
+  }
+  .cc-skeleton {
+    @apply rounded-xl;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 25%,
+      rgba(255, 255, 255, 0.12) 37%,
+      rgba(255, 255, 255, 0.04) 63%
+    );
+    background-size: 800px 100%;
+    animation: ccShimmer 1.3s linear infinite;
+    min-height: 14px;
+  }
+  .cc-fade-in {
+    animation: ccFadeIn 0.35s ease both;
+  }
+}
+
+@keyframes ccShimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+@keyframes ccFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #070b1a;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2f55;
+  border-radius: 8px;
+}

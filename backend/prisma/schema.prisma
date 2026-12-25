@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  PARTICIPANT
+}
+
+enum EventKey {
+  QUIZ
+  OUTPUT
+}
+
+enum EventStatus {
+  DISABLED
+  READY
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  PAUSED
+  SUBMITTED
+  AUTO_SUBMITTED
+  ADMIN_ENDED
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  participantId String   @unique
+  name         String
+  role         Role       @default(PARTICIPANT)
+  createdAt    DateTime   @default(now())
+  attempts     Attempt[]
+
+  @@index([name])
+}
+
+model AdminCredential {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  updatedAt    DateTime @updatedAt
+}
+
+model Event {
+  id             Int         @id @default(autoincrement())
+  key            EventKey    @unique
+  name           String
+  description    String
+  durationMinutes Int        @default(20)
+  passwordHash   String?
+  status         EventStatus @default(DISABLED)
+  createdAt      DateTime    @default(now())
+  questions      Question[]
+  attempts       Attempt[]
+}
+
+model Question {
+  id            Int                @id @default(autoincrement())
+  eventId       Int
+  event         Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  type          String
+  text          String?
+  imageUrl      String?
+  note          String?
+  correctAnswer String?
+  order         Int
+  options       QuestionOption[]
+  answers       ParticipantAnswer[]
+
+  @@unique([eventId, order])
+  @@index([eventId])
+}
+
+model QuestionOption {
+  id         Int      @id @default(autoincrement())
+  questionId Int
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text       String
+  order      Int
+
+  @@index([questionId])
+}
+
+model Attempt {
+  id                Int            @id @default(autoincrement())
+  userId            Int
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId           Int
+  event             Event          @relation(fields: [eventId], references: [id])
+  startTime         DateTime        @default(now())
+  endTime           DateTime?
+  pausedRemainingMs Int?
+  submissionTime    DateTime?
+  status            AttemptStatus  @default(IN_PROGRESS)
+  score             Int?
+  violationsCount   Int            @default(0)
+  answers           ParticipantAnswer[]
+  violations        ViolationLog[]
+
+  @@index([userId, eventId])
+  @@index([status])
+}
+
+model ParticipantAnswer {
+  id         Int       @id @default(autoincrement())
+  attemptId  Int
+  attempt    Attempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId Int
+  question   Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answer    String    @default("")
+  isCorrect Boolean?
+  updatedAt DateTime  @updatedAt
+
+  @@unique([attemptId, questionId])
+}
+
+model ViolationLog {
+  id         Int      @id @default(autoincrement())
+  attemptId  Int
+  attempt    Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  type       String
+  details    String?
+  createdAt  DateTime @default(now())
+
+  @@index([attemptId])
+}
+
+model AdminSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
