@@ -140,8 +140,11 @@ async function main() {
     const q = OUTPUT_QUESTIONS[i];
     const src = path.join(imagesDir, q.source);
     const dest = path.join(uploadsDir, q.stored);
-    const imageAvailable = fs.existsSync(src);
-    if (imageAvailable) fs.copyFileSync(src, dest);
+    const imageAvailable =
+      fs.existsSync(src) ||
+      fs.existsSync(dest) || // already shipped with the repo (backend/uploads)
+      fs.existsSync(path.join(uploadsDir, q.source));
+    if (fs.existsSync(src)) fs.copyFileSync(src, dest);
     const order = i + 1;
     const existing = await prisma.question.findUnique({
       where: { eventId_order: { eventId: outputEvent.id, order } },

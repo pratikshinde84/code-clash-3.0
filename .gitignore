@@ -3,5 +3,10 @@ dist/
 .env
 backend/uploads/*
 !backend/uploads/.gitkeep
+!backend/uploads/q1.png
+!backend/uploads/q2.png
+!backend/uploads/q3.png
+!backend/uploads/q4.png
+!backend/uploads/q5.png
 *.log
 .DS_Store
