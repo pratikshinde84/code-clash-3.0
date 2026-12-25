@@ -11,9 +11,27 @@ const { wrapRouter } = require('./lib/async');
 
 const app = express();
 
+const ALLOWED_ORIGINS = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(','),
+    origin(origin, callback) {
+      // allow requests with no origin (curl, Postman, server-to-server)
+      if (!origin) return callback(null, true);
+      if (
+        ALLOWED_ORIGINS.includes(origin) ||
+        /https?:\/\/.*\.vercel\.app$/.test(origin) ||
+        /https?:\/\/.*\.onrender\.com$/.test(origin) ||
+        origin === 'http://localhost:5173' ||
+        origin === 'http://localhost:3000'
+      ) {
+        return callback(null, origin);
+      }
+      return callback(new Error(`CORS: origin ${origin} not allowed`));
+    },
     credentials: true,
   })
 );
